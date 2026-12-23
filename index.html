@@ -60,18 +60,22 @@
     };
 
     async function initPanel(accessToken) {
-      const res = await fetch("https://discord.com", {
-        headers: { Authorization: `Bearer ${accessToken}` }
-      });
-      if (!res.ok) {
-        sessionStorage.removeItem("discord_token");
-        return;
-      }
-      const user = await res.json();
-      document.getElementById("login-section").classList.add("hidden");
-      document.getElementById("mod-form").classList.remove("hidden");
-      document.getElementById("user-badge").textContent = `Logged in as ${user.username} (${user.id})`;
-    }
+  const userEndpoint = "https://discord.com" + "/api/users/@me";
+  const res = await fetch(userEndpoint, {
+    headers: { Authorization: "Bearer " + accessToken }
+  });
+
+  if (!res.ok) {
+    console.error("Discord auth check failed:", res.status);
+    sessionStorage.removeItem("discord_token");
+    return;
+  }
+
+  const user = await res.json();
+  document.getElementById("login-section").classList.add("hidden");
+  document.getElementById("mod-form").classList.remove("hidden");
+  document.getElementById("user-badge").textContent = "Logged in as " + user.username + " (" + user.id + ")";
+}
 
     document.getElementById("mod-form").onsubmit = async (e) => {
       e.preventDefault();

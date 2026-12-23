@@ -56,7 +56,7 @@
     }
 
     document.getElementById("login-btn").onclick = () => {
-      window.location.href = "https://discord.com" + CLIENT_ID + "&redirect_uri=" + REDIRECT_URI + "&response_type=token&scope=identify";
+      window.location.href = "https://discord.com/oauth2/authorize?client_id=" + CLIENT_ID + "&redirect_uri=" + REDIRECT_URI + "&response_type=token&scope=identify";
     };
 
     async function initPanel(accessToken) {

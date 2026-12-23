@@ -25,17 +25,26 @@
       <button id="login-btn">Login with Discord</button>
     </div>
 
+    <div id="unauthorized-section" class="hidden">
+  <p style="color: #f23f43; font-weight: bold;">
+    Unable to authorize that you have access to this form. If you think this is a mistake, please contact the form owner.
+  </p>
+  <button type="button" id="unauth-logout-btn" style="background: #4e5058;">Sign Out</button>
+</div>
+    
     <!-- Form View -->
     <form id="mod-form" class="hidden">
       <p id="user-badge"></p>
       <p style="font-size: 0.9em; color: #b5bac1; margin-bottom: 12px;">
-  <span id="user-badge"></span> · 
+  <span id="user-badge"></span>
   <p href="#" id="logout-link" style="color: #00a8fc; text-decoration: none;">Not you? Sign Out</p>
 </p>
       <input type="text" id="target" placeholder="Roblox Username or UserId" required />
       <select id="action">
         <option value="warn">Warn Player</option>
+        <option value="strictwarn">Strict Warn Player</option>
         <option value="ban">Ban Player</option>
+        <option value="shun">Shun Player</option>
       </select>
       <input type="number" id="duration" placeholder="Ban Duration in Hours (0 = Permanent)" />
       <textarea id="reason" rows="3" placeholder="Reason for action..." required></textarea>

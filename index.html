@@ -59,6 +59,22 @@
     const REDIRECT_URI = encodeURIComponent("https://ametrologic.github.io/Brawl-Admin-Panel/");
     const WORKER_URL = "https://still-fog-b6d0.ametrologic.workers.dev";
 
+    const actionSelect = document.getElementById("action");
+    const durationInput = document.getElementById("duration");
+
+    function updateDurationVisibility() {
+      // Show duration only for Ban (hides it for Shun, Warn, and Strict Warn)
+      if (actionSelect.value === "ban") {
+        durationInput.classList.remove("hidden");
+      } else {
+        durationInput.classList.add("hidden");
+        durationInput.value = ""; // Clear any typed number when hidden
+      }
+    }
+
+    actionSelect.addEventListener("change", updateDurationVisibility);
+    updateDurationVisibility(); // Run once on page load
+    
     // Parse access_token from URL hash after Discord redirect
     const hash = new URLSearchParams(window.location.hash.slice(1));
     let token = hash.get("access_token") || sessionStorage.getItem("discord_token");
@@ -79,23 +95,32 @@
   window.location.reload();
 };
 
-    async function initPanel(accessToken) {
-  const userEndpoint = "https://discord.com" + "/api/users/@me";
-  const res = await fetch(userEndpoint, {
+async function initPanel(accessToken) {
+  const res = await fetch(WORKER_URL + "/verify", {
     headers: { Authorization: "Bearer " + accessToken }
   });
 
+  if (res.status === 403) {
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("unauthorized-section").classList.remove("hidden");
+    return;
+  }
+
   if (!res.ok) {
-    console.error("Discord auth check failed:", res.status);
     sessionStorage.removeItem("discord_token");
     return;
   }
 
-  const user = await res.json();
+  const data = await res.json();
   document.getElementById("login-section").classList.add("hidden");
   document.getElementById("mod-form").classList.remove("hidden");
-  document.getElementById("user-badge").textContent = "Logged in as " + user.username + " (" + user.id + ")";
+  document.getElementById("user-badge").textContent = "Logged in as " + data.user.username + " (" + data.user.id + ")";
 }
+
+document.getElementById("unauth-logout-btn").onclick = () => {
+  sessionStorage.removeItem("discord_token");
+  window.location.reload();
+};
 
     document.getElementById("mod-form").onsubmit = async (e) => {
       e.preventDefault();
